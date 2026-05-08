@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣規劃開發市場情報儀表板｜2025–2030</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #1A2D5A; --teal: #0F6E56; --amber: #BA7517; --coral: #993C1D;
+    --purple: #534AB7; --mid: #3A5080; --lgray: #EEF1F5; --mgray: #D0D6E0;
+    --dgray: #4A5568; --white: #FFFFFF; --bg: #F7F8FA;
+    --text: #1a1a2e; --text2: #4A5568; --border: rgba(0,0,0,0.1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f172a; --text: #e2e8f0; --text2: #94a3b8; --lgray: #1e293b; --white: #1e293b; --mgray: #334155; --border: rgba(255,255,255,0.1); }
+  }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .header { background: var(--navy); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { color: #fff; font-size: 18px; font-weight: 600; }
+  .header .sub { color: #CADCFC; font-size: 12px; }
+  .tab-bar { display: flex; gap: 4px; padding: 14px 16px 0; flex-wrap: wrap; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .tab-btn { padding: 8px 16px; font-size: 13px; border: 0.5px solid var(--mgray); border-bottom: none; border-radius: 8px 8px 0 0; background: var(--lgray); color: var(--text2); cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: var(--white); color: var(--navy); font-weight: 600; border-color: var(--mgray); }
+  .panel { display: none; padding: 20px 16px; }
+  .panel.active { display: block; }
+  .section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text2); margin: 0 0 10px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat-card { background: var(--lgray); border-radius: 8px; padding: 14px; }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--text); margin: 4px 0 2px; }
+  .stat-label { font-size: 12px; color: var(--text2); }
+  .stat-trend { font-size: 11px; margin-top: 4px; }
+  .trend-up { color: #0F6E56; } .trend-warn { color: #BA7517; }
+  .item-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .item-row:last-child { border-bottom: none; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; white-space: nowrap; font-weight: 600; flex-shrink: 0; }
+  .badge-blue   { background: #E6F1FB; color: #0C447C; }
+  .badge-teal   { background: #E1F5EE; color: #085041; }
+  .badge-amber  { background: #FAEEDA; color: #633806; }
+  .badge-coral  { background: #FAECE7; color: #712B13; }
+  .badge-purple { background: #EEEDFE; color: #3C3489; }
+  .badge-red    { background: #FCEBEB; color: #791F1F; }
+  .item-title { font-size: 14px; font-weight: 600; color: var(--text); margin: 0 0 3px; }
+  .item-sub   { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .source-tag { font-size: 11px; color: var(--text2); margin-top: 4px; opacity: 0.7; }
+  .bar-wrap { margin-bottom: 12px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .bar-track { height: 8px; background: var(--lgray); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .heat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .heat-cell { padding: 12px; border-radius: 8px; border: 1px solid; }
+  .heat-cell.hot      { border-color: #EF9F27; background: #FAEEDA; }
+  .heat-cell.warm     { border-color: #1D9E75; background: #E1F5EE; }
+  .heat-cell.emerging { border-color: #534AB7; background: #EEEDFE; }
+  .heat-cell.steady   { border-color: #5DCAA5; background: #E1F5EE; }
+  .heat-label { font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .heat-label.hot      { color: #633806; } .heat-label.warm { color: #085041; }
+  .heat-label.emerging { color: #3C3489; } .heat-label.steady { color: #085041; }
+  .heat-items { font-size: 12px; color: var(--text2); line-height: 1.8; }
+  .player-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .player-row:last-child { border-bottom: none; }
+  .player-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .player-info { flex: 1; }
+  .player-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .player-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .player-str { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--lgray); color: var(--text2); white-space: nowrap; }
+  .kw-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .kw-pill { padding: 5px 12px; border-radius: 14px; font-size: 12px; cursor: pointer; transition: all 0.15s; border: 0.5px solid; }
+  .kw-pill:hover { opacity: 0.8; transform: scale(1.03); }
+  .kw-pill.cat1 { background: #E6F1FB; color: #0C447C; border-color: #B5D4F4; }
+  .kw-pill.cat2 { background: #E1F5EE; color: #085041; border-color: #9FE1CB; }
+  .kw-pill.cat3 { background: #FAEEDA; color: #633806; border-color: #FAC775; }
+  .kw-pill.cat4 { background: #EEEDFE; color: #3C3489; border-color: #CECBF6; }
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 16px 0; }
+  .alert-box { padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+  .alert-hot  { background: #FAECE7; border-left: 3px solid #D85A30; color: #712B13; }
+  .alert-info { background: #E6F1FB; border-left: 3px solid #378ADD; color: #0C447C; }
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .swot-card { border-radius: 8px; overflow: hidden; }
+  .swot-header { padding: 8px 12px; font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .swot-letter { font-size: 22px; font-weight: 900; }
+  .swot-body { padding: 10px 12px; font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .swot-body ul { padding-left: 14px; }
+  .swot-body li { margin-bottom: 3px; }
+  .swot-S { background: #E0F5EE; } .swot-S .swot-header { background: #0F6E56; }
+  .swot-W { background: #FAECE7; } .swot-W .swot-header { background: #993C1D; }
+  .swot-O { background: #E6EDF7; } .swot-O .swot-header { background: #3A5080; }
+  .swot-T { background: #FEF3DC; } .swot-T .swot-header { background: #BA7517; }
+  .cap-tier { padding: 6px 12px; font-size: 12px; font-weight: 700; color: #fff; border-radius: 4px; margin-bottom: 6px; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .cap-item { background: var(--white); border: 0.5px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .cap-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .owner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+  .owner-card { border-radius: 8px; overflow: hidden; border: 1px solid; }
+  .owner-tag { padding: 5px 8px; font-size: 10px; font-weight: 700; color: #fff; text-align: center; }
+  .owner-name { padding: 8px; font-size: 12px; color: var(--text); text-align: center; line-height: 1.4; }
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .comp-table th { font-size: 11px; color: var(--text2); padding: 4px 8px; text-align: left; }
+  .comp-table td { padding: 6px 8px; border-bottom: 0.5px solid var(--border); }
+  .comp-table tr.highlight td { background: #E6EDF7; font-weight: 600; }
+  .mini-bar { height: 8px; border-radius: 4px; display: inline-block; }
+  .footer { background: var(--navy); padding: 10px 16px; font-size: 10px; color: #AABBCC; line-height: 1.6; }
+  @media (max-width: 600px) { .swot-grid { grid-template-columns: 1fr; } .header h1 { font-size: 15px; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>台灣規劃開發市場情報</h1>
+    <div class="sub">中興工程國土城鄉規劃部門 競爭力分析｜2025–2030</div>
+  </div>
+  <div style="color:#CADCFC;font-size:11px;text-align:right;">爬蟲整合資料<br>更新：2026/05</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview')">市場總覽</button>
+  <button class="tab-btn" onclick="switchTab('projects')">重點開發案件</button>
+  <button class="tab-btn" onclick="switchTab('biztype')">業務類型分析</button>
+  <button class="tab-btn" onclick="switchTab('swot')">SWOT 競爭分析</button>
+  <button class="tab-btn" onclick="switchTab('capability')">核心能力矩陣</button>
+  <button class="tab-btn" onclick="switchTab('keywords')">爬蟲關鍵字庫</button>
+</div>
+
+<!-- 市場總覽 -->
+<div class="panel active" id="panel-overview">
+  <p class="section-title">整體開發動能指標（2025–2026）</p>
+  <div class="card-grid">
+    <div class="stat-card"><div class="stat-label">科學園區擴建案</div><div class="stat-num">12+</div><div class="stat-trend trend-up">↑ 竹科、中科、南科同步啟動</div></div>
+    <div class="stat-card"><div class="stat-label">南科 2025 年產值</div><div class="stat-num">2.97兆</div><div class="stat-trend trend-up">↑ 34.26% YoY，三科之首</div></div>
+    <div class="stat-card"><div class="stat-label">大南方矽谷投資規模</div><div class="stat-num">360億+</div><div class="stat-trend trend-up">↑ 5年期國科會計畫</div></div>
+    <div class="stat-card"><div class="stat-label">國土計畫延期至</div><div class="stat-num">2031</div><div class="stat-trend trend-warn">△ 規劃顧問需求持續延伸</div></div>
+  </div>
+  <p class="section-title">六大區域旗艦計畫</p>
+  <div class="alert-box alert-hot">🔥 最高熱度：嘉南高屏「大南方新矽谷」—— 以台南沙崙為核心，串聯嘉義、高雄、屏東半導體 S 廊帶，5 年投入逾 360 億元</div>
+  <div class="alert-box alert-info">📍 其他五大廊帶：首都圈黃金廊帶、桃竹苗大矽谷、精密智慧新核心（中彰投雲）、東部慢活城鄉、低碳樂活離島</div>
+  <hr class="divider">
+  <p class="section-title">主要採購發布管道（建議爬取優先序）</p>
+  <div class="item-row"><span class="badge badge-blue">★ 必爬</span><div><p class="item-title">政府電子採購網（PCC）</p><p class="item-sub">web.pcc.gov.tw — 所有公告金額以上標案，含工程、勞務、財物三類。每日更新，可依機關、關鍵字、預算篩選。</p></div></div>
+  <div class="item-row"><span class="badge badge-teal">★ 必爬</span><div><p class="item-title">園管局官網 / 各科學園區管理局</p><p class="item-sub">bip.gov.tw、sipa.gov.tw、ctsp.gov.tw、stsp.gov.tw — 各局「最新消息」與「招標資訊」，含環評、工程、規劃類</p></div></div>
+  <div class="item-row"><span class="badge badge-amber">次要</span><div><p class="item-title">台灣採購公報網 / 台灣標案網</p><p class="item-sub">taiwanbuying.com.tw、bid.twincn.com — 整合歷史決標資料，適合競爭格局分析、同業得標追蹤</p></div></div>
+  <div class="item-row"><span class="badge badge-purple">輔助</span><div><p class="item-title">國科會計畫徵求專區</p><p class="item-sub">nstc.gov.tw/folksonomy/rfpOverview — 研究型計畫、園區規劃委辦，不出現於採購網</p></div></div>
+</div>
+
+<!-- 重點開發案件 -->
+<div class="panel" id="panel-projects">
+  <p class="section-title">高優先追蹤案件（依緊迫性排列）</p>
+  <div class="item-row"><span class="badge badge-red">緊急</span><div><p class="item-title">竹科龍潭三期擴建 — 環評專業服務</p><p class="item-sub">2026/3/25 竹科管理局公告採購，履約期限預估至 2029/3（二階環評）。面積 104 公頃，台積電入駐規劃中。</p><p class="source-tag">來源：竹科管理局招標公告</p></div></div>
+  <div class="item-row"><span class="badge badge-red">緊急</span><div><p class="item-title">嘉科二期（南科嘉義）AP7P3–P5</p><p class="item-sub">2026/2 通過環評，90 公頃開發，建廠工程預計 2026–2029。AP7P3 已動工，P4/P5 規劃中。含土方擋土、公共工程、廢水等大量標案。</p><p class="source-tag">來源：南科管理局、環境部公告</p></div></div>
+  <div class="item-row"><span class="badge badge-coral">高度</span><div><p class="item-title">南科沙崙（四期）生態科學園區</p><p class="item-sub">2026/1/13 開發計畫公告，二階環評中，預計 2027Q3 通過。需求：可行性評估、環評、規劃設計等前置顧問</p><p class="source-tag">來源：國科會、南科管理局</p></div></div>
+  <div class="item-row"><span class="badge badge-coral">高度</span><div><p class="item-title">高雄白埔產業園區開發</p><p class="item-sub">2025/4 通過環評，大南方 S 廊帶核心節點，半導體相關產業招商中。基礎設施規劃標案即將釋出。</p><p class="source-tag">來源：高雄市政府、環境部</p></div></div>
+  <div class="item-row"><span class="badge badge-blue">持續追蹤</span><div><p class="item-title">中科台中二期（F25 廠）</p><p class="item-sub">2025/6 交地，P1 施工中，P2–P4 規劃。1.4 奈米先進製程。公共工程（道路、供水、廢水）持續發包。</p><p class="source-tag">來源：中科管理局</p></div></div>
+  <div class="item-row"><span class="badge badge-blue">持續追蹤</span><div><p class="item-title">南科台南三期（AP8P2/P3）</p><p class="item-sub">2026/2–3 取得建照，基樁工程進場，結構工程招標中。緊鄰既有 F18 廠區。</p><p class="source-tag">來源：南科管理局</p></div></div>
+  <div class="item-row"><span class="badge badge-teal">規劃期</span><div><p class="item-title">竹東科三計畫</p><p class="item-sub">2025/8 通過土地徵收公益性審查，下一關內政部國土計畫審議。環評及開發許可顧問需求即將啟動。</p><p class="source-tag">來源：竹科管理局</p></div></div>
+  <div class="item-row"><span class="badge badge-purple">政策驅動</span><div><p class="item-title">國土計畫功能分區圖修訂（全國）</p><p class="item-sub">延至 2031 年，各縣市須重新提交。地方政府規劃顧問、土地適宜性分析、氣候韌性評估需求龐大。</p><p class="source-tag">來源：內政部國土管理署</p></div></div>
+</div>
+
+<!-- 業務類型分析 -->
+<div class="panel" id="panel-biztype">
+  <p class="section-title">主流業務類型與成長趨勢</p>
+  <div class="bar-wrap"><div class="bar-label"><span>🔴 環境影響評估（含二階環評）</span><span>★★★★★ 極高</span></div><div class="bar-track"><div class="bar-fill" style="width:95%;background:#E24B4A;"></div></div></div>
+  <div class="bar-wrap"><div class="bar-label"><span>🟠 園區開發可行性評估</span><span>★★★★★ 極高</span></div><div class="bar-track"><div class="bar-fill" style="width:90%;background:#EF9F27;"></div></div></div>
+  <div class="bar-wrap"><div class="bar-label"><span>🔵 基礎設施規劃（供水/廢水/道路）</span><span>★★★★☆ 高</span></div><div class="bar-track"><div class="bar-fill" style="width:80%;background:#378ADD;"></div></div></div>
+  <div class="bar-wrap"><div class="bar-label"><span>🟢 國土計畫 / 土地利用規劃</span><span>★★★★☆ 高</span></div><div class="bar-track"><div class="bar-fill" style="width:75%;background:#639922;"></div></div></div>
+  <div class="bar-wrap"><div class="bar-label"><span>🟣 氣候變遷調適 / 韌性規劃</span><span>★★★☆☆ 中高（新興成長）</span></div><div class="bar-track"><div class="bar-fill" style="width:62%;background:#7F77DD;"></div></div></div>
+  <div class="bar-wrap"><div class="bar-label"><span>🟡 智慧園區 / 數位轉型規劃</span><span>★★★☆☆ 中高（快速成長）</span></div><div class="bar-track"><div class="bar-fill" style="width:55%;background:#BA7517;"></div></div></div>
+  <div class="bar-wrap"><div class="bar-label"><span>⚪ 淨零碳排 / 碳匯評估</span><span>★★★☆☆ 中（政策拉動）</span></div><div class="bar-track"><div class="bar-fill" style="width:48%;background:#888780;"></div></div></div>
+  <hr class="divider">
+  <p class="section-title">新興成長領域（2025–2030）</p>
+  <div class="heat-grid">
+    <div class="heat-cell hot"><div class="heat-label hot">🔥 現在最熱</div><div class="heat-items">• 科學園區環評（二階）<br>• 高階半導體廠區基礎建設<br>• 園區廢水處理升級</div></div>
+    <div class="heat-cell warm"><div class="heat-label warm">📈 快速成長</div><div class="heat-items">• 智慧電網 / 儲能系統<br>• 再生水廠規劃<br>• 大南方矽谷配套建設</div></div>
+    <div class="heat-cell emerging"><div class="heat-label emerging">🌱 新興爆發中</div><div class="heat-items">• 氣候韌性 / 防災適地規劃<br>• 碳匯評估 / 自然碳匯<br>• 數位孿生園區管理</div></div>
+    <div class="heat-cell steady"><div class="heat-label steady">🏗️ 持續穩定</div><div class="heat-items">• 縣市國土計畫修訂<br>• 工業區土地開發審議<br>• 交通影響評估</div></div>
+  </div>
+</div>
+
+<!-- SWOT 競爭分析 -->
+<div class="panel" id="panel-swot">
+  <p class="section-title">中興工程國土城鄉規劃 — SWOT 分析</p>
+  <div class="swot-grid">
+    <div class="swot-card swot-S">
+      <div class="swot-header"><span class="swot-letter">S</span>優勢 Strengths</div>
+      <div class="swot-body"><ul>
+        <li>承攬嘉科二期規劃委辦，為業主核心信賴顧問</li>
+        <li>公有企業背景，具政府關係優勢與品牌公信力</li>
+        <li>跨域整合：環評＋基礎設施＋都市計畫一站式</li>
+        <li>環境部、內政部長期合作往績，熟悉法規審查</li>
+      </ul></div>
+    </div>
+    <div class="swot-card swot-W">
+      <div class="swot-header"><span class="swot-letter">W</span>劣勢 Weaknesses</div>
+      <div class="swot-body"><ul>
+        <li>氣候韌性/碳匯/數位孿生等新興技術能力不足</li>
+        <li>智慧化規劃（智慧電網、再生水）人才缺口大</li>
+        <li>組織保守，新興業務研發投入速度慢於市場</li>
+        <li>國際顧問（AECOM等）切入新興標案競爭壓力增</li>
+      </ul></div>
+    </div>
+    <div class="swot-card swot-O">
+      <div class="swot-header"><span class="swot-letter">O</span>機會 Opportunities</div>
+      <div class="swot-body"><ul>
+        <li>大南方矽谷5年360億+投資，規劃顧問需求龐大</li>
+        <li>國土計畫延至2031，各縣市功能分區修訂持續</li>
+        <li>氣候韌性政策拉動新業務類型，先進者優勢明顯</li>
+        <li>聯合投標切入AI產業專區、沙崙生態科學城</li>
+      </ul></div>
+    </div>
+    <div class="swot-card swot-T">
+      <div class="swot-header"><span class="swot-letter">T</span>威脅 Threats</div>
+      <div class="swot-body"><ul>
+        <li>工研院承攬智慧製造/AI政策研究，幾乎獨占中央計畫</li>
+        <li>國際顧問聯合投標快速滲透氣候與永續領域</li>
+        <li>半導體廠商挑剔度高，服務品質門檻持續提升</li>
+        <li>台積電建廠時程屢延，影響公共工程標案節奏</li>
+      </ul></div>
+    </div>
+  </div>
+  <hr class="divider">
+  <p class="section-title">主要業主來源與關係管理</p>
+  <div class="owner-grid">
+    <div class="owner-card" style="border-color:#1A2D5A;"><div class="owner-tag" style="background:#1A2D5A;">核心甲方</div><div class="owner-name">國科會 / 三大科管局</div></div>
+    <div class="owner-card" style="border-color:#3A5080;"><div class="owner-tag" style="background:#3A5080;">常態發包機關</div><div class="owner-name">經濟部園管局</div></div>
+    <div class="owner-card" style="border-color:#534AB7;"><div class="owner-tag" style="background:#534AB7;">法規＋計畫委辦</div><div class="owner-name">內政部國土管理署</div></div>
+    <div class="owner-card" style="border-color:#0F6E56;"><div class="owner-tag" style="background:#0F6E56;">地方切入點</div><div class="owner-name">縣市政府經發局</div></div>
+  </div>
+  <hr class="divider">
+  <p class="section-title">競爭對手能力對比</p>
+  <table class="comp-table">
+    <thead><tr><th>競爭者</th><th>傳統規劃</th><th>智慧化</th><th>氣候韌性</th></tr></thead>
+    <tbody>
+      <tr class="highlight"><td>中興工程</td><td><span class="mini-bar" style="width:80px;background:#1A2D5A;"></span></td><td><span class="mini-bar" style="width:38px;background:#0F6E56;"></span></td><td><span class="mini-bar" style="width:24px;background:#534AB7;"></span></td></tr>
+      <tr><td>工研院</td><td><span class="mini-bar" style="width:32px;background:#1A2D5A;opacity:.5;"></span></td><td><span class="mini-bar" style="width:68px;background:#0F6E56;opacity:.7;"></span></td><td><span class="mini-bar" style="width:56px;background:#534AB7;opacity:.7;"></span></td></tr>
+      <tr><td>台灣世曦</td><td><span class="mini-bar" style="width:62px;background:#1A2D5A;opacity:.5;"></span></td><td><span class="mini-bar" style="width:28px;background:#0F6E56;opacity:.5;"></span></td><td><span class="mini-bar" style="width:16px;background:#534AB7;opacity:.5;"></span></td></tr>
+      <tr><td>AECOM 等</td><td><span class="mini-bar" style="width:44px;background:#1A2D5A;opacity:.5;"></span></td><td><span class="mini-bar" style="width:62px;background:#0F6E56;opacity:.7;"></span></td><td><span class="mini-bar" style="width:68px;background:#534AB7;opacity:.7;"></span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 核心能力矩陣 -->
+<div class="panel" id="panel-capability">
+  <p class="section-title">須具備之核心能力（分三梯次）</p>
+  <div class="cap-tier" style="background:#1A2D5A;">必備（現在就需要）</div>
+  <div class="cap-grid">
+    <div class="cap-item"><span class="cap-dot" style="background:#1A2D5A;"></span>環境影響評估（含二階）</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#1A2D5A;"></span>園區開發可行性規劃</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#1A2D5A;"></span>基礎設施整合規劃</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#1A2D5A;"></span>交通影響評估</div>
+  </div>
+  <div class="cap-tier" style="background:#0F6E56;">強化（1–2年內建立）</div>
+  <div class="cap-grid">
+    <div class="cap-item"><span class="cap-dot" style="background:#0F6E56;"></span>氣候韌性 / 調適規劃</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#0F6E56;"></span>再生水廠 / 智慧供水</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#0F6E56;"></span>健康風險評估（HRA）</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#0F6E56;"></span>縣市國土計畫修訂</div>
+  </div>
+  <div class="cap-tier" style="background:#534AB7;">培育（2–5年戰略布局）</div>
+  <div class="cap-grid">
+    <div class="cap-item"><span class="cap-dot" style="background:#534AB7;"></span>碳匯評估 / 自然解方</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#534AB7;"></span>數位孿生園區管理</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#534AB7;"></span>AI 場域規劃顧問</div>
+    <div class="cap-item"><span class="cap-dot" style="background:#534AB7;"></span>ESG / 永續報告整合</div>
+  </div>
+  <hr class="divider">
+  <p class="section-title">市場進入策略建議</p>
+  <div class="item-row"><span class="badge badge-teal">策略1</span><div><p class="item-title">聚焦新興領域差異化</p><p class="item-sub">氣候韌性評估、碳匯規劃、數位孿生園區——中興工程等傳統業者能力相對薄弱，是切入空間</p></div></div>
+  <div class="item-row"><span class="badge badge-blue">策略2</span><div><p class="item-title">聯合投標切入大型標案</p><p class="item-sub">園區環評、可行性評估等大型案常需多專業整合，與在地工程顧問組成聯合投標體，以互補優勢突破</p></div></div>
+  <div class="item-row"><span class="badge badge-amber">策略3</span><div><p class="item-title">地方政府切入點</p><p class="item-sub">縣市政府30公頃以下園區審議、鄉村整體規劃——競爭強度低，適合建立口碑與業績基礎</p></div></div>
+</div>
+
+<!-- 爬蟲關鍵字庫 -->
+<div class="panel" id="panel-keywords">
+  <p class="section-title">建議爬蟲關鍵字（依類別）</p>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">🔵 開發類</p>
+  <div class="kw-cloud">
+    <span class="kw-pill cat1">園區擴建</span><span class="kw-pill cat1">新設園區可行性評估</span><span class="kw-pill cat1">工業區轉型與開發</span><span class="kw-pill cat1">產業區開發</span><span class="kw-pill cat1">科學園區籌設</span><span class="kw-pill cat1">半導體廊帶</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">🟢 規劃類</p>
+  <div class="kw-cloud">
+    <span class="kw-pill cat2">國土計畫</span><span class="kw-pill cat2">土地利用規劃</span><span class="kw-pill cat2">鄉村地區整體規劃</span><span class="kw-pill cat2">開發決策支援</span><span class="kw-pill cat2">環境影響評估</span><span class="kw-pill cat2">健康風險評估</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">🟡 基礎建設類</p>
+  <div class="kw-cloud">
+    <span class="kw-pill cat3">園區用水管理</span><span class="kw-pill cat3">再生水廠</span><span class="kw-pill cat3">廢水處理</span><span class="kw-pill cat3">智慧交通</span><span class="kw-pill cat3">智慧電網</span><span class="kw-pill cat3">儲能系統</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">🟣 韌性／氣候類</p>
+  <div class="kw-cloud">
+    <span class="kw-pill cat4">氣候變遷調適</span><span class="kw-pill cat4">碳匯評估</span><span class="kw-pill cat4">韌性規劃</span><span class="kw-pill cat4">防災規劃</span><span class="kw-pill cat4">適地性分析</span><span class="kw-pill cat4">淨零轉型</span>
+  </div>
+  <hr class="divider">
+  <p class="section-title">建議爬蟲策略</p>
+  <div class="item-row"><span class="badge badge-red">每日</span><div><p class="item-title">PCC採購網 + 各科管局官網</p><p class="item-sub">以上述關鍵字組合查詢，設定機關代碼（園管局：26252）自動過濾，即時掌握新發標案</p></div></div>
+  <div class="item-row"><span class="badge badge-amber">每週</span><div><p class="item-title">國科會計畫徵求 + 環境部環評公告</p><p class="item-sub">環評書件公告、環評範疇界定公告往往是工程標案的先行指標，早發現可提前布局</p></div></div>
+  <div class="item-row"><span class="badge badge-teal">每月</span><div><p class="item-title">行政院院會議案 + 國發會計畫核定</p><p class="item-sub">大型計畫核定後3–6個月才進入採購；透過政策追蹤可提早判斷未來市場方向</p></div></div>
+</div>
+
+<div class="footer">
+  資料來源：政府電子採購網 PCC｜竹科/中科/南科管理局公告｜行政院院會議案｜環境部環評資訊｜Wikipedia 公開資料｜台灣採購公報網（2025–2026 爬蟲整合）
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
